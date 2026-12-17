@@ -7,3 +7,22 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@theme {
+    --color-paper: light-dark(#f8f9f7, #141817);
+    --color-ink: light-dark(#1a201e, #e3e8e5);
+    --color-muted: light-dark(#56605c, #9aa5a0);
+    --color-line: light-dark(#d5dbd7, #303836);
+    --color-accent: light-dark(#0b6655, #7accb8);
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+    }
+}
