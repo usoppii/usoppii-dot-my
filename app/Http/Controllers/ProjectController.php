@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -25,11 +24,6 @@ class ProjectController extends Controller
     {
         abort_unless($project->is_published, 404);
 
-        return view('projects.show', [
-            'project' => $project,
-            'body' => $project->body
-                ? Str::markdown($project->body, ['html_input' => 'escape', 'allow_unsafe_links' => false])
-                : null,
-        ]);
+        return view('projects.show', ['project' => $project]);
     }
 }

@@ -15,9 +15,7 @@
         <x-project-details :project="$project" />
     </header>
 
-    @if ($body)
-        <div class="markdown mt-10 max-w-[68ch] border-t border-line pt-8">
-            {!! $body !!}
-        </div>
+    @if ($project->body)
+        <x-markdown :text="$project->body" class="mt-10 max-w-[68ch] border-t border-line pt-8" />
     @endif
 </x-layout>
