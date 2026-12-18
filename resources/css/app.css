@@ -26,3 +26,82 @@
         outline-offset: 3px;
     }
 }
+
+/* A project's Markdown write-up. */
+@layer components {
+    .markdown {
+        display: grid;
+        gap: 1rem;
+        text-wrap: pretty;
+
+        & > :first-child {
+            margin-top: 0;
+        }
+
+        & h2 {
+            margin-top: 1rem;
+            font-size: var(--text-xl);
+            font-weight: 600;
+            text-wrap: balance;
+        }
+
+        & h3 {
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        & ul,
+        & ol {
+            display: grid;
+            gap: 0.25rem;
+            padding-left: 1.25rem;
+        }
+
+        & ul {
+            list-style: disc;
+        }
+
+        & ol {
+            list-style: decimal;
+        }
+
+        & li::marker {
+            color: var(--color-muted);
+        }
+
+        & a {
+            color: var(--color-accent);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        & a:hover {
+            color: var(--color-ink);
+        }
+
+        & code {
+            font-family: var(--font-mono);
+            font-size: 0.875em;
+        }
+
+        & :not(pre) > code {
+            padding: 0.1em 0.3em;
+            border-radius: 4px;
+            background: var(--color-line);
+        }
+
+        & pre {
+            overflow-x: auto;
+            padding: 1rem;
+            border: 1px solid var(--color-line);
+            border-radius: 6px;
+            font-size: var(--text-sm);
+        }
+
+        & blockquote {
+            padding-left: 1rem;
+            border-left: 2px solid var(--color-line);
+            color: var(--color-muted);
+        }
+    }
+}

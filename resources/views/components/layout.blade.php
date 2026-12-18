@@ -26,7 +26,7 @@
                             <li>
                                 <a
                                     href="{{ route($route) }}"
-                                    @if (request()->routeIs($route)) aria-current="page" @endif
+                                    @if (request()->routeIs($route, "{$route}.*")) aria-current="page" @endif
                                     class="inline-flex min-h-10 items-center text-muted underline-offset-8 hover:text-accent aria-[current=page]:text-ink aria-[current=page]:underline"
                                 >{{ $label }}</a>
                             </li>

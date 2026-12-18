@@ -2,10 +2,7 @@
 
 use App\Filament\Pages\Auth\Login;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-
-uses(RefreshDatabase::class);
 
 test('signed-out visitors are sent to the sign-in page', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
