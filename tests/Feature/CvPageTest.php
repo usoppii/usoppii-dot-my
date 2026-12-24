@@ -30,6 +30,8 @@ test('the owner sees the current CV and saved changes appear on the CV page', fu
             ]],
             'skills' => [['group' => 'Backend', 'items' => ['PHP', 'Laravel']]],
             'education' => [['qualification' => 'BSc Computing', 'school' => 'City University', 'start' => '2019', 'end' => '2022']],
+            'footer_credit' => '<p>Made by <strong>Sam</strong>.</p>',
+            'footer_disclaimer' => '<p>Views are my own.</p>',
         ])
         ->call('save')
         ->assertHasNoFormErrors()
@@ -48,6 +50,8 @@ test('the owner sees the current CV and saved changes appear on the CV page', fu
             'Cut page load time by half',
             'PHP, Laravel',
             'BSc Computing, City University',
+            'Made by <strong>Sam</strong>.',
+            'Views are my own.',
         ], false)
         ->assertDontSee('TODO');
 });

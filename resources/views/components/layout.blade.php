@@ -69,6 +69,16 @@
                         @endif
                     @endforeach
                 </ul>
+
+                {{-- Credit and disclaimer from the admin CV page. The renderer cleans the HTML: no scripts or unsafe links. --}}
+                @php($smallPrint = array_filter([$cv->footer_credit, $cv->footer_disclaimer], fn (?string $html): bool => filled(strip_tags($html ?? ''))))
+                @if ($smallPrint)
+                    <div class="grid w-full gap-1 border-t border-line py-3 font-sans text-xs text-pretty [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-accent">
+                        @foreach ($smallPrint as $html)
+                            <div>{!! Filament\Forms\Components\RichEditor\RichContentRenderer::make($html)->toHtml() !!}</div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </footer>
     </body>

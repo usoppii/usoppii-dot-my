@@ -66,3 +66,27 @@ test('the footer shows contact links that have an address', function () {
         ->toContain('GitHub')
         ->not->toContain('LinkedIn');
 });
+
+test('the footer shows the credit and disclaimer, with safe links', function () {
+    Cv::current()->update([
+        'footer_credit' => '<p>Built with <a href="https://laravel.com">Laravel</a>.<script>alert(1)</script></p>',
+        'footer_disclaimer' => '<p>Opinions are my own. <a href="javascript:alert(1)">Bad</a></p>',
+    ]);
+
+    $footer = (string) str($this->get(route('notes'))->getContent())->after('<footer')->before('</footer>');
+
+    expect($footer)
+        ->toContain('Built with <a href="https://laravel.com">Laravel</a>.')
+        ->not->toContain('<script')
+        ->not->toContain('alert(1)')
+        ->toContain('Opinions are my own.')
+        ->not->toContain('javascript:');
+});
+
+test('the footer leaves out an empty credit and disclaimer', function () {
+    Cv::current()->update(['footer_credit' => null, 'footer_disclaimer' => '<p></p>']);
+
+    $footer = (string) str($this->get(route('notes'))->getContent())->after('<footer')->before('</footer>');
+
+    expect(substr_count($footer, '<p'))->toBe(1, 'Only the copyright line should remain.');
+});

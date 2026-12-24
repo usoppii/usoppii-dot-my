@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['site_name', 'name', 'title', 'location', 'summary', 'links', 'experience', 'skills', 'education'])]
+#[Fillable(['site_name', 'name', 'title', 'location', 'summary', 'links', 'experience', 'skills', 'education', 'footer_credit', 'footer_disclaimer'])]
 class Cv extends Model
 {
     /**

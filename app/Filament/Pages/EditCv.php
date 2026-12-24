@@ -6,6 +6,7 @@ use App\Models\Cv;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -182,6 +183,18 @@ class EditCv extends Page
                                     ->maxLength(50)
                                     ->helperText('For example "2022", or "Expected 2027".'),
                             ]),
+                    ]),
+                Section::make('Footer')
+                    ->description('Small print at the bottom of every page. Leave a field empty to hide it. To add a link, select the words and press the link button.')
+                    ->schema([
+                        RichEditor::make('footer_credit')
+                            ->label('Credit')
+                            ->toolbarButtons([['bold', 'italic', 'link'], ['undo', 'redo']])
+                            ->helperText('Tools, fonts and help behind the site. Once the code is public, add a "Source code" link.'),
+                        RichEditor::make('footer_disclaimer')
+                            ->label('Disclaimer')
+                            ->toolbarButtons([['bold', 'italic', 'link'], ['undo', 'redo']])
+                            ->helperText('Short and plain, for example that opinions are your own.'),
                     ]),
             ]);
     }
