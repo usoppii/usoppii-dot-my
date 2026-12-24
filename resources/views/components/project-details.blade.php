@@ -8,10 +8,10 @@
 @if ($project->live_url || $project->repo_url)
     <p class="flex flex-wrap gap-x-6 font-mono text-sm">
         @if ($project->live_url)
-            <a href="{{ $project->live_url }}" class="inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">Live site</a>
+            <a href="{{ $project->live_url }}" class="print-url inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">Live site</a>
         @endif
         @if ($project->repo_url)
-            <a href="{{ $project->repo_url }}" class="inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">Code</a>
+            <a href="{{ $project->repo_url }}" class="print-url inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">Code</a>
         @endif
     </p>
 @endif

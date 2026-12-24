@@ -70,6 +70,9 @@ class ProjectForm
                         Toggle::make('is_published')
                             ->label('Published')
                             ->helperText('Drafts never appear on the public site.'),
+                        Toggle::make('is_featured')
+                            ->label('Show on CV')
+                            ->helperText('Lists it under Selected projects on the CV page, once published. If more than 3 are on, the first 3 in the projects list show.'),
                     ]),
                 Section::make('Screenshots')
                     ->description('Optional, up to 6. Shown on the project\'s own page in this order, above the write-up.')

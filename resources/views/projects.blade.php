@@ -21,20 +21,7 @@
                         <x-project-details :project="$project" />
                     </article>
 
-                    @if ($project->screenshots)
-                        @php($screenshot = $project->screenshots[0])
-                        {{-- A second way to the project page; hidden from screen readers and keyboard, as the title already links there. --}}
-                        <a href="{{ route('projects.show', $project) }}" tabindex="-1" aria-hidden="true" class="block w-48 sm:w-full sm:pt-1">
-                            <img
-                                src="{{ Storage::disk('public')->url($screenshot['path']) }}"
-                                alt=""
-                                @isset($screenshot['width']) width="{{ $screenshot['width'] }}" height="{{ $screenshot['height'] }}" @endisset
-                                loading="lazy"
-                                decoding="async"
-                                class="aspect-video w-full border border-line bg-line/40 object-contain"
-                            >
-                        </a>
-                    @endif
+                    <x-project-thumbnail :project="$project" class="w-48 sm:w-full sm:pt-1" />
                 </li>
             @endforeach
         </ul>

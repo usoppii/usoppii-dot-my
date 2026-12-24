@@ -28,9 +28,9 @@
         @vite('resources/css/app.css')
     </head>
     <body class="flex min-h-dvh flex-col bg-paper font-sans text-ink antialiased">
-        <a href="#content" class="sr-only focus:not-sr-only focus:p-4">Skip to content</a>
+        <a href="#content" class="sr-only focus:not-sr-only focus:p-4 print:hidden">Skip to content</a>
 
-        <header class="border-b border-line">
+        <header class="border-b border-line print:hidden">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 px-5 py-2 font-mono text-sm">
                 <a href="{{ route('home') }}" class="inline-flex min-h-10 items-center font-semibold hover:text-accent">usoppii.my</a>
 
@@ -50,12 +50,24 @@
             </div>
         </header>
 
-        <main id="content" tabindex="-1" class="mx-auto w-full max-w-4xl grow px-5 py-10 outline-none sm:py-14">
+        <main id="content" tabindex="-1" class="mx-auto w-full max-w-4xl grow px-5 py-10 outline-none sm:py-14 print:max-w-none print:p-0">
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-line">
-            <p class="mx-auto max-w-4xl px-5 py-5 font-mono text-sm text-muted">&copy; {{ date('Y') }} {{ config('cv.name') }}</p>
+        <footer class="border-t border-line print:hidden">
+            <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3 font-mono text-sm text-muted">
+                <p>&copy; {{ date('Y') }} {{ config('cv.name') }}</p>
+
+                <ul class="flex flex-wrap gap-x-6">
+                    @foreach (config('cv.links') as $link)
+                        @if ($link['url'])
+                            <li>
+                                <a href="{{ $link['url'] }}" class="inline-flex min-h-10 items-center underline-offset-4 hover:text-accent hover:underline">{{ $link['label'] }}</a>
+                            </li>
+                        @endif
+                    @endforeach
+                </ul>
+            </div>
         </footer>
     </body>
 </html>

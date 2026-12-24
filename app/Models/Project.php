@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['title', 'slug', 'summary', 'year', 'tech', 'live_url', 'repo_url', 'body', 'screenshots', 'is_published', 'sort_order'])]
+#[Fillable(['title', 'slug', 'summary', 'year', 'tech', 'live_url', 'repo_url', 'body', 'screenshots', 'is_published', 'is_featured', 'sort_order'])]
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
@@ -62,6 +62,17 @@ class Project extends Model
     }
 
     /**
+     * The published projects picked for the CV page, at most 3, in the owner's order.
+     *
+     * @param  Builder<Project>  $query
+     */
+    #[Scope]
+    protected function featured(Builder $query): void
+    {
+        $query->published()->where('is_featured', true)->limit(3);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -72,6 +83,7 @@ class Project extends Model
             'tech' => 'array',
             'screenshots' => 'array',
             'is_published' => 'boolean',
+            'is_featured' => 'boolean',
             'year' => 'integer',
             'sort_order' => 'integer',
         ];

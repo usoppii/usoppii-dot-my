@@ -23,6 +23,8 @@ class ProjectsTable
                 TextColumn::make('year'),
                 ToggleColumn::make('is_published')
                     ->label('Published'),
+                ToggleColumn::make('is_featured')
+                    ->label('On CV'),
                 TextColumn::make('updated_at')
                     ->label('Updated')
                     ->since(),

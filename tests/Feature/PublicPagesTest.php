@@ -50,3 +50,17 @@ test('an unknown address shows the site\'s own not-found page', function () {
         ->assertSeeInOrder(['<h1', 'Page not found', '</h1>'], false)
         ->assertSee('href="'.route('home').'"', false);
 });
+
+test('the footer shows contact links that have an address', function () {
+    config(['cv.links' => [
+        ['label' => 'GitHub', 'text' => 'linked-profile', 'url' => 'https://example.com/profile'],
+        ['label' => 'LinkedIn', 'text' => 'unlinked-profile', 'url' => null],
+    ]]);
+
+    $footer = str($this->get(route('projects'))->getContent())->after('<footer')->before('</footer>');
+
+    expect((string) $footer)
+        ->toContain('href="https://example.com/profile"')
+        ->toContain('GitHub')
+        ->not->toContain('LinkedIn');
+});

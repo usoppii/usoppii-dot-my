@@ -152,3 +152,18 @@ test('removed screenshots and those of a deleted project leave the disk', functi
 
     $disk->assertMissing('projects/kept.png');
 });
+
+test('the owner can put a project on the CV from the form or the table', function () {
+    [$fromForm, $fromTable] = Project::factory()->count(2)->create();
+
+    Livewire::test(EditProject::class, ['record' => $fromForm->id])
+        ->fillForm(['is_featured' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Livewire::test(ListProjects::class)
+        ->call('updateTableColumnState', 'is_featured', (string) $fromTable->id, true);
+
+    expect($fromForm->fresh()->is_featured)->toBeTrue()
+        ->and($fromTable->fresh()->is_featured)->toBeTrue();
+});

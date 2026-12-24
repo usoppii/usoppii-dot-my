@@ -15,7 +15,7 @@
                     <dt class="w-20 text-muted">{{ $link['label'] }}</dt>
                     <dd class="min-w-0 wrap-anywhere">
                         @if ($link['url'])
-                            <a href="{{ $link['url'] }}" class="inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">{{ $link['text'] }}</a>
+                            <a href="{{ $link['url'] }}" class="print-url inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">{{ $link['text'] }}</a>
                         @else
                             {{ $link['text'] }}
                         @endif
@@ -23,14 +23,50 @@
                 </div>
             @endforeach
         </dl>
+
+        {{-- Shown by resources/js/app.js, so it never appears without JavaScript. --}}
+        <p class="print:hidden">
+            <button type="button" data-print hidden class="inline-flex min-h-10 items-center font-mono text-sm text-accent underline underline-offset-4 hover:text-ink">Print or save as PDF</button>
+        </p>
     </header>
+
+    @if ($featuredProjects->isNotEmpty())
+        <section class="mt-10 grid gap-4 border-t border-line pt-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+            <h2 class="font-mono font-semibold">Selected projects</h2>
+
+            <div class="grid gap-8">
+                @foreach ($featuredProjects as $project)
+                    <article class="grid gap-4 break-inside-avoid sm:grid-cols-[1fr_10rem]">
+                        <div class="grid content-start gap-2">
+                            <div>
+                                <h3 class="font-semibold text-balance">
+                                    <a href="{{ route('projects.show', $project) }}" class="print-url underline-offset-4 hover:text-accent hover:underline">{{ $project->title }}</a>
+                                </h3>
+                                @if ($project->year)
+                                    <p class="font-mono text-sm text-muted tabular-nums">{{ $project->year }}</p>
+                                @endif
+                            </div>
+                            <p class="max-w-[60ch] text-pretty">{{ $project->summary }}</p>
+                            <x-project-details :project="$project" />
+                        </div>
+
+                        <x-project-thumbnail :project="$project" class="w-48 sm:w-full sm:pt-1" />
+                    </article>
+                @endforeach
+
+                <p class="font-mono text-sm print:hidden">
+                    <a href="{{ route('projects') }}" class="inline-flex min-h-10 items-center text-accent underline underline-offset-4 hover:text-ink">All projects</a>
+                </p>
+            </div>
+        </section>
+    @endif
 
     <section class="mt-10 grid gap-4 border-t border-line pt-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
         <h2 class="font-mono font-semibold">Experience</h2>
 
         <div class="grid gap-8">
             @foreach ($cv['experience'] as $job)
-                <article class="grid gap-2">
+                <article class="grid gap-2 break-inside-avoid">
                     <div>
                         <h3 class="font-semibold">{{ $job['role'] }}, {{ $job['company'] }}</h3>
                         <p class="font-mono text-sm text-muted tabular-nums">{{ $job['start'] }} to {{ $job['end'] }}</p>
@@ -63,11 +99,13 @@
 
         <div class="grid gap-6">
             @foreach ($cv['education'] as $study)
-                <article>
+                <article class="break-inside-avoid">
                     <h3 class="font-semibold">{{ $study['qualification'] }}, {{ $study['school'] }}</h3>
                     <p class="font-mono text-sm text-muted tabular-nums">{{ $study['start'] }} to {{ $study['end'] }}</p>
                 </article>
             @endforeach
         </div>
     </section>
+
+    @vite('resources/js/app.js')
 </x-layout>

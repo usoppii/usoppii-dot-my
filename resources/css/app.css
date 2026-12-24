@@ -105,3 +105,23 @@
         }
     }
 }
+
+/* Printing the CV: light colours on any device, link addresses written out. */
+@media print {
+    @page {
+        margin: 1.5cm;
+    }
+
+    :root {
+        color-scheme: light;
+        font-size: 11pt;
+    }
+
+    .print-url::after {
+        content: ' (' attr(href) ')';
+        color: var(--color-muted);
+        font-weight: 400;
+        word-break: break-all;
+    }
+}
+
