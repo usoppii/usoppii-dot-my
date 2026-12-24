@@ -8,20 +8,45 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['title', 'slug', 'summary', 'year', 'tech', 'live_url', 'repo_url', 'body', 'is_published', 'sort_order'])]
+#[Fillable(['title', 'slug', 'summary', 'year', 'tech', 'live_url', 'repo_url', 'body', 'screenshots', 'is_published', 'sort_order'])]
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
     /**
-     * Place new projects at the end of the list.
+     * Place new projects at the end of the list, record screenshot sizes,
+     * and delete screenshot files that are no longer used.
      */
     protected static function booted(): void
     {
         static::creating(function (Project $project): void {
             $project->sort_order ??= (int) static::max('sort_order') + 1;
+        });
+
+        static::saving(function (Project $project): void {
+            $project->screenshots = array_map(function (array $screenshot): array {
+                $disk = Storage::disk('public');
+
+                if ($disk->exists($screenshot['path'])) {
+                    [$screenshot['width'], $screenshot['height']] = getimagesize($disk->path($screenshot['path']));
+                }
+
+                return $screenshot;
+            }, $project->screenshots ?? []);
+        });
+
+        static::updated(function (Project $project): void {
+            Storage::disk('public')->delete(array_diff(
+                array_column($project->getOriginal('screenshots') ?? [], 'path'),
+                array_column($project->screenshots, 'path'),
+            ));
+        });
+
+        static::deleted(function (Project $project): void {
+            Storage::disk('public')->delete(array_column($project->screenshots ?? [], 'path'));
         });
     }
 
@@ -45,6 +70,7 @@ class Project extends Model
     {
         return [
             'tech' => 'array',
+            'screenshots' => 'array',
             'is_published' => 'boolean',
             'year' => 'integer',
             'sort_order' => 'integer',

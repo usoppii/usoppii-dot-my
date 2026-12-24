@@ -15,6 +15,33 @@
         <x-project-details :project="$project" />
     </header>
 
+    @if ($project->screenshots)
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+            @foreach ($project->screenshots as $screenshot)
+                @php($url = Storage::disk('public')->url($screenshot['path']))
+                <a href="{{ $url }}" data-screenshot @class(['block', 'sm:col-span-2' => $loop->first])>
+                    <img
+                        src="{{ $url }}"
+                        alt="{{ $screenshot['alt'] }}"
+                        @isset($screenshot['width']) width="{{ $screenshot['width'] }}" height="{{ $screenshot['height'] }}" @endisset
+                        loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                        decoding="async"
+                        class="aspect-video w-full border border-line bg-line/40 object-contain"
+                    >
+                </a>
+            @endforeach
+        </div>
+
+        <dialog id="screenshot-viewer" aria-label="Screenshot" class="m-auto max-w-[95vw] bg-transparent p-0 backdrop:bg-black/85">
+            <form method="dialog" class="flex justify-end">
+                <button class="inline-flex min-h-10 items-center px-1 font-mono text-sm text-white underline underline-offset-4">Close</button>
+            </form>
+            <img alt="" class="h-auto max-h-[85dvh] w-auto max-w-full">
+        </dialog>
+
+        @vite('resources/js/app.js')
+    @endif
+
     @if ($project->body)
         <x-markdown :text="$project->body" class="mt-10 max-w-[68ch] border-t border-line pt-8" />
     @endif

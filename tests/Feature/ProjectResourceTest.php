@@ -5,6 +5,10 @@ use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Models\Project;
 use App\Models\User;
+use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Repeater;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -78,4 +82,73 @@ test('dragging rows sets the public order', function () {
 
     expect(Project::query()->published()->pluck('id')->all())
         ->toBe([$third->id, $first->id, $second->id]);
+});
+
+test('the owner can add described screenshots, stored with their size', function () {
+    Storage::fake('public');
+    $project = Project::factory()->create();
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->fillForm(['screenshots' => [
+            ['path' => [UploadedFile::fake()->image('home.png', 1200, 800)], 'alt' => 'Home page'],
+        ]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $screenshot = $project->fresh()->screenshots[0];
+
+    expect($screenshot)
+        ->alt->toBe('Home page')
+        ->width->toBe(1200)
+        ->height->toBe(800)
+        ->path->toStartWith('projects/');
+    Storage::disk('public')->assertExists($screenshot['path']);
+});
+
+test('screenshots need a description, must be images, and stop at six', function () {
+    Storage::fake('public');
+    $undoRepeaterFake = Repeater::fake();
+    $project = Project::factory()->create();
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->fillForm(['screenshots' => [
+            ['path' => [UploadedFile::fake()->image('home.png')], 'alt' => null],
+            ['path' => [UploadedFile::fake()->create('shell.php', 1, 'application/x-php')], 'alt' => 'Shell'],
+        ]])
+        ->call('save')
+        ->assertHasFormErrors(['screenshots.0.alt' => 'required', 'screenshots.1.path']);
+
+    $sevenScreenshots = array_fill(0, 7, ['path' => [UploadedFile::fake()->image('home.png')], 'alt' => 'Home page']);
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->fillForm(['screenshots' => $sevenScreenshots])
+        ->call('save')
+        ->assertHasFormErrors(['screenshots' => 'max']);
+
+    expect($project->fresh()->screenshots)->toBeEmpty();
+
+    $undoRepeaterFake();
+});
+
+test('removed screenshots and those of a deleted project leave the disk', function () {
+    $disk = Storage::fake('public');
+    $disk->put('projects/kept.png', UploadedFile::fake()->image('kept.png')->getContent());
+    $disk->put('projects/removed.png', UploadedFile::fake()->image('removed.png')->getContent());
+    $project = Project::factory()->create(['screenshots' => [
+        ['path' => 'projects/kept.png', 'alt' => 'Kept'],
+        ['path' => 'projects/removed.png', 'alt' => 'Removed'],
+    ]]);
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->fillForm(['screenshots' => [['path' => ['projects/kept.png'], 'alt' => 'Kept']]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $disk->assertExists('projects/kept.png');
+    $disk->assertMissing('projects/removed.png');
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->callAction(DeleteAction::class);
+
+    $disk->assertMissing('projects/kept.png');
 });

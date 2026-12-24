@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Projects\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -68,6 +70,36 @@ class ProjectForm
                         Toggle::make('is_published')
                             ->label('Published')
                             ->helperText('Drafts never appear on the public site.'),
+                    ]),
+                Section::make('Screenshots')
+                    ->description('Optional, up to 6. Shown on the project\'s own page in this order, above the write-up.')
+                    ->schema([
+                        Repeater::make('screenshots')
+                            ->hiddenLabel()
+                            ->defaultItems(0)
+                            ->maxItems(6)
+                            ->reorderableWithButtons()
+                            ->grid(2)
+                            ->addActionLabel('Add screenshot')
+                            ->schema([
+                                FileUpload::make('path')
+                                    ->label('Image')
+                                    ->required()
+                                    ->image()
+                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                                    ->maxSize(4096)
+                                    ->disk('public')
+                                    ->directory('projects')
+                                    ->automaticallyResizeImagesMode('contain')
+                                    ->automaticallyResizeImagesToWidth('1600')
+                                    ->automaticallyUpscaleImagesWhenResizing(false)
+                                    ->helperText('PNG, JPEG or WebP, up to 4 MB. Wide images are shrunk to 1600 px.'),
+                                TextInput::make('alt')
+                                    ->label('Description')
+                                    ->required()
+                                    ->maxLength(200)
+                                    ->helperText('What the screenshot shows, for example "Checkout page on a phone". Read out by screen readers.'),
+                            ]),
                     ]),
                 Section::make('Write-up')
                     ->description('Markdown: ## for headings, - for lists, ``` for code. Optional. Shown on the project\'s own page: the problem, what you built and the result.')

@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Project;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -74,4 +76,35 @@ test('links show only when filled in', function () {
     $this->get(route('projects.show', $withoutLinks))
         ->assertDontSee('Live site')
         ->assertDontSee('>Code<', false);
+});
+
+test('screenshots show on the project page in order, described and sized, but not on the list', function () {
+    $disk = Storage::fake('public');
+    $disk->put('projects/home.png', UploadedFile::fake()->image('home.png', 1200, 800)->getContent());
+    $disk->put('projects/checkout.png', UploadedFile::fake()->image('checkout.png', 600, 900)->getContent());
+    $project = Project::factory()->published()->create(['screenshots' => [
+        ['path' => 'projects/home.png', 'alt' => 'Home page'],
+        ['path' => 'projects/checkout.png', 'alt' => 'Checkout on a phone'],
+    ]]);
+
+    $this->get(route('projects.show', $project))
+        ->assertSeeInOrder([
+            'src="'.$disk->url('projects/home.png').'"',
+            'alt="Home page"',
+            'width="1200" height="800"',
+            'src="'.$disk->url('projects/checkout.png').'"',
+            'alt="Checkout on a phone"',
+            'width="600" height="900"',
+            '<dialog id="screenshot-viewer"',
+        ], false);
+
+    $this->get(route('projects'))->assertDontSee('<img', false);
+});
+
+test('a project without screenshots shows no images or viewer', function () {
+    $project = Project::factory()->published()->create();
+
+    $this->get(route('projects.show', $project))
+        ->assertDontSee('<img', false)
+        ->assertDontSee('screenshot-viewer');
 });
