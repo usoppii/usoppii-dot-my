@@ -1,4 +1,4 @@
-<x-layout title="Notes" :description="'Notes by '.config('cv.name').'.'">
+<x-layout title="Notes" :description="'Notes by '.App\Models\Cv::current()->name.'.'">
     <div class="grid gap-3">
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Notes</h1>
 

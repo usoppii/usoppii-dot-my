@@ -1,5 +1,7 @@
 @props(['title', 'description', 'image' => null, 'type' => 'website'])
 
+@php($cv = App\Models\Cv::current())
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -8,7 +10,7 @@
         <meta name="color-scheme" content="light dark">
         <meta name="description" content="{{ $description }}">
 
-        <title>{{ $title }} | {{ config('cv.name') }}</title>
+        <title>{{ $title }} | {{ $cv->name }}</title>
 
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,7 +18,7 @@
         <link rel="canonical" href="{{ url()->current() }}">
 
         {{-- Link previews in LinkedIn, WhatsApp, Slack and others. --}}
-        <meta property="og:site_name" content="usoppii.my">
+        <meta property="og:site_name" content="{{ $cv->site_name }}">
         <meta property="og:type" content="{{ $type }}">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
@@ -32,7 +34,7 @@
 
         <header class="border-b border-line print:hidden">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 px-5 py-2 font-mono text-sm">
-                <a href="{{ route('home') }}" class="inline-flex min-h-10 items-center font-semibold hover:text-accent">usoppii.my</a>
+                <a href="{{ route('home') }}" class="inline-flex min-h-10 items-center font-semibold hover:text-accent">{{ $cv->site_name }}</a>
 
                 <nav aria-label="Primary">
                     <ul class="flex gap-6">
@@ -56,10 +58,10 @@
 
         <footer class="border-t border-line print:hidden">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3 font-mono text-sm text-muted">
-                <p>&copy; {{ date('Y') }} {{ config('cv.name') }}</p>
+                <p>&copy; {{ date('Y') }} {{ $cv->name }}</p>
 
                 <ul class="flex flex-wrap gap-x-6">
-                    @foreach (config('cv.links') as $link)
+                    @foreach ($cv->links as $link)
                         @if ($link['url'])
                             <li>
                                 <a href="{{ $link['url'] }}" class="inline-flex min-h-10 items-center underline-offset-4 hover:text-accent hover:underline">{{ $link['label'] }}</a>

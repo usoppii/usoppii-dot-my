@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\Cv;
+
 beforeEach(function () {
     $this->withoutVite();
 });
 
 test('each public page loads and marks itself as current in the navigation', function (string $route, string $heading) {
-    config(['cv.name' => 'Test Person']);
+    Cv::current()->update(['name' => 'Test Person']);
 
     $response = $this->get(route($route));
 
@@ -20,7 +22,7 @@ test('each public page loads and marks itself as current in the navigation', fun
 ]);
 
 test('a CV link without a URL shows as plain text', function () {
-    config(['cv.links' => [
+    Cv::current()->update(['links' => [
         ['label' => 'GitHub', 'text' => 'linked-profile', 'url' => 'https://example.com/profile'],
         ['label' => 'LinkedIn', 'text' => 'unlinked-profile', 'url' => null],
     ]]);
@@ -32,7 +34,7 @@ test('a CV link without a URL shows as plain text', function () {
 });
 
 test('pages carry link preview tags, with the site card as the image', function () {
-    config(['cv.title' => 'Web Developer', 'cv.summary' => 'I build Laravel sites.']);
+    Cv::current()->update(['title' => 'Web Developer', 'summary' => 'I build Laravel sites.']);
 
     $this->get(route('home'))->assertSeeInOrder([
         '<link rel="canonical" href="'.route('home').'">',
@@ -52,7 +54,7 @@ test('an unknown address shows the site\'s own not-found page', function () {
 });
 
 test('the footer shows contact links that have an address', function () {
-    config(['cv.links' => [
+    Cv::current()->update(['links' => [
         ['label' => 'GitHub', 'text' => 'linked-profile', 'url' => 'https://example.com/profile'],
         ['label' => 'LinkedIn', 'text' => 'unlinked-profile', 'url' => null],
     ]]);

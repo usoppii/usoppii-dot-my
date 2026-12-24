@@ -1,4 +1,4 @@
-<x-layout title="Projects" :description="'Projects by '.config('cv.name').'.'">
+<x-layout title="Projects" :description="'Projects by '.App\Models\Cv::current()->name.'.'">
     <div class="grid gap-3">
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Projects</h1>
 
