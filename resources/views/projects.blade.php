@@ -10,7 +10,7 @@
     @if ($projects->isNotEmpty())
         <ul class="mt-10 grid">
             @foreach ($projects as $project)
-                <li class="grid gap-2 border-t border-line py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+                <li class="grid gap-2 border-t border-line py-6 sm:grid-cols-[10rem_1fr_12rem] sm:gap-8">
                     <p class="font-mono text-sm text-muted tabular-nums sm:pt-1">{{ $project->year }}</p>
 
                     <article class="grid gap-2">
@@ -20,6 +20,21 @@
                         <p class="max-w-[60ch] text-pretty">{{ $project->summary }}</p>
                         <x-project-details :project="$project" />
                     </article>
+
+                    @if ($project->screenshots)
+                        @php($screenshot = $project->screenshots[0])
+                        {{-- A second way to the project page; hidden from screen readers and keyboard, as the title already links there. --}}
+                        <a href="{{ route('projects.show', $project) }}" tabindex="-1" aria-hidden="true" class="block w-48 sm:w-full sm:pt-1">
+                            <img
+                                src="{{ Storage::disk('public')->url($screenshot['path']) }}"
+                                alt=""
+                                @isset($screenshot['width']) width="{{ $screenshot['width'] }}" height="{{ $screenshot['height'] }}" @endisset
+                                loading="lazy"
+                                decoding="async"
+                                class="aspect-video w-full border border-line bg-line/40 object-contain"
+                            >
+                        </a>
+                    @endif
                 </li>
             @endforeach
         </ul>

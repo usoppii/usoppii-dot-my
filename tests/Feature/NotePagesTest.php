@@ -37,6 +37,7 @@ test('a published note has its own page, and Notes stays marked as current', fun
     $response->assertOk()
         ->assertSee('<title>Why Filament |', false)
         ->assertSee('<meta name="description" content="How I picked an admin panel.">', false)
+        ->assertSee('<meta property="og:type" content="article">', false)
         ->assertSee('<h2>The choice</h2>', false);
 
     preg_match_all('/<a\s+href="([^"]+)"\s+aria-current="page"/', $response->getContent(), $currentLinks);

@@ -78,7 +78,7 @@ test('links show only when filled in', function () {
         ->assertDontSee('>Code<', false);
 });
 
-test('screenshots show on the project page in order, described and sized, but not on the list', function () {
+test('screenshots show on the project page in order, described and sized', function () {
     $disk = Storage::fake('public');
     $disk->put('projects/home.png', UploadedFile::fake()->image('home.png', 1200, 800)->getContent());
     $disk->put('projects/checkout.png', UploadedFile::fake()->image('checkout.png', 600, 900)->getContent());
@@ -98,7 +98,6 @@ test('screenshots show on the project page in order, described and sized, but no
             '<dialog id="screenshot-viewer"',
         ], false);
 
-    $this->get(route('projects'))->assertDontSee('<img', false);
 });
 
 test('a project without screenshots shows no images or viewer', function () {
@@ -107,4 +106,35 @@ test('a project without screenshots shows no images or viewer', function () {
     $this->get(route('projects.show', $project))
         ->assertDontSee('<img', false)
         ->assertDontSee('screenshot-viewer');
+});
+
+test('a project\'s link preview uses its first screenshot, or the site card without one', function () {
+    $disk = Storage::fake('public');
+    $withScreenshots = Project::factory()->published()->create(['screenshots' => [
+        ['path' => 'projects/home.png', 'alt' => 'Home page'],
+        ['path' => 'projects/checkout.png', 'alt' => 'Checkout'],
+    ]]);
+    $withoutScreenshots = Project::factory()->published()->create();
+
+    $this->get(route('projects.show', $withScreenshots))
+        ->assertSee('<meta property="og:image" content="'.$disk->url('projects/home.png').'">', false)
+        ->assertSee('<meta property="og:type" content="article">', false);
+
+    $this->get(route('projects.show', $withoutScreenshots))
+        ->assertSee('<meta property="og:image" content="'.asset('images/preview-card.png').'">', false);
+});
+
+test('the list shows each project\'s first screenshot as a thumbnail', function () {
+    $disk = Storage::fake('public');
+    Project::factory()->published()->create(['title' => 'With Screenshots', 'screenshots' => [
+        ['path' => 'projects/home.png', 'alt' => 'Home page'],
+        ['path' => 'projects/checkout.png', 'alt' => 'Checkout'],
+    ]]);
+    Project::factory()->published()->create(['title' => 'Without Screenshots']);
+
+    $response = $this->get(route('projects'))
+        ->assertSee('src="'.$disk->url('projects/home.png').'"', false)
+        ->assertDontSee($disk->url('projects/checkout.png'));
+
+    expect(substr_count($response->getContent(), '<img'))->toBe(1);
 });

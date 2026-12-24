@@ -30,3 +30,23 @@ test('a CV link without a URL shows as plain text', function () {
     $response->assertSee('href="https://example.com/profile"', false)->assertSee('unlinked-profile');
     expect($response->getContent())->not->toMatch('/<a[^>]*>\s*unlinked-profile/');
 });
+
+test('pages carry link preview tags, with the site card as the image', function () {
+    config(['cv.title' => 'Web Developer', 'cv.summary' => 'I build Laravel sites.']);
+
+    $this->get(route('home'))->assertSeeInOrder([
+        '<link rel="canonical" href="'.route('home').'">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:title" content="Web Developer">',
+        '<meta property="og:description" content="I build Laravel sites.">',
+        '<meta property="og:url" content="'.route('home').'">',
+        '<meta property="og:image" content="'.asset('images/preview-card.png').'">',
+    ], false);
+});
+
+test('an unknown address shows the site\'s own not-found page', function () {
+    $this->get('/no-such-page')
+        ->assertNotFound()
+        ->assertSeeInOrder(['<h1', 'Page not found', '</h1>'], false)
+        ->assertSee('href="'.route('home').'"', false);
+});

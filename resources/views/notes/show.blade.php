@@ -1,4 +1,4 @@
-<x-layout :title="$note->title" :description="$note->summary">
+<x-layout :title="$note->title" :description="$note->summary" type="article">
     <p class="font-mono text-sm">
         <a href="{{ route('notes') }}" class="inline-flex min-h-10 items-center text-muted underline-offset-4 hover:text-accent hover:underline">All notes</a>
     </p>

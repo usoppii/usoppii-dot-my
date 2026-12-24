@@ -1,4 +1,4 @@
-@props(['title', 'description'])
+@props(['title', 'description', 'image' => null, 'type' => 'website'])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -9,6 +9,20 @@
         <meta name="description" content="{{ $description }}">
 
         <title>{{ $title }} | {{ config('cv.name') }}</title>
+
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        {{-- Link previews in LinkedIn, WhatsApp, Slack and others. --}}
+        <meta property="og:site_name" content="usoppii.my">
+        <meta property="og:type" content="{{ $type }}">
+        <meta property="og:title" content="{{ $title }}">
+        <meta property="og:description" content="{{ $description }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ $image ?? asset('images/preview-card.png') }}">
+        <meta name="twitter:card" content="summary_large_image">
 
         @fonts
         @vite('resources/css/app.css')

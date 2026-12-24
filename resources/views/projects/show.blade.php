@@ -1,4 +1,9 @@
-<x-layout :title="$project->title" :description="$project->summary">
+<x-layout
+    :title="$project->title"
+    :description="$project->summary"
+    :image="$project->screenshots ? Storage::disk('public')->url($project->screenshots[0]['path']) : null"
+    type="article"
+>
     <p class="font-mono text-sm">
         <a href="{{ route('projects') }}" class="inline-flex min-h-10 items-center text-muted underline-offset-4 hover:text-accent hover:underline">All projects</a>
     </p>
