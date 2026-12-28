@@ -10,7 +10,7 @@
         <meta name="color-scheme" content="light dark">
         <meta name="description" content="{{ $description }}">
 
-        <title>{{ $title }} | {{ $cv->name }}</title>
+        <title>{{ $title }} | {{ $cv->site_name }}</title>
 
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -58,7 +58,7 @@
 
         <footer class="border-t border-line print:hidden">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3 font-mono text-sm text-muted">
-                <p>&copy; {{ date('Y') }} {{ $cv->name }}</p>
+                <p>&copy; {{ date('Y') }} {{ $cv->site_name }}</p>
 
                 <ul class="flex flex-wrap gap-x-6">
                     @foreach ($cv->links as $link)

@@ -38,7 +38,8 @@ test('the owner sees the current CV and saved changes appear on the CV page', fu
         ->assertNotified();
 
     $this->withoutVite()->get(route('home'))
-        ->assertSee('<title>Backend Developer | Sam Rivera</title>', false)
+        ->assertSee('<title>Backend Developer | samr.dev</title>', false)
+        ->assertSee('&copy; '.date('Y').' samr.dev</p>', false)
         ->assertSee('<meta property="og:site_name" content="samr.dev">', false)
         ->assertSee('hover:text-accent">samr.dev</a>', false)
         ->assertSeeInOrder([
@@ -54,6 +55,12 @@ test('the owner sees the current CV and saved changes appear on the CV page', fu
             'Views are my own.',
         ], false)
         ->assertDontSee('TODO');
+});
+
+test('the admin panel is branded with the site name', function () {
+    Cv::current()->update(['site_name' => 'samr.dev']);
+
+    $this->get(route('filament.admin.auth.login'))->assertSee('samr.dev');
 });
 
 test('the form rejects missing details and unsafe link addresses', function () {
