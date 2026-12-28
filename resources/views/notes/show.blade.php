@@ -7,8 +7,14 @@
         <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{{ $note->title }}</h1>
         <p class="font-mono text-muted tabular-nums">
             <time datetime="{{ $note->published_at->toDateString() }}">{{ $note->published_at->format('j M Y') }}</time>
+            &middot; {{ $note->reading_minutes }} min read
+            @if ($note->category)
+                &middot; <a href="{{ route('notes', ['category' => Str::slug($note->category)]) }}" class="underline-offset-4 hover:text-accent hover:underline">{{ $note->category }}</a>
+            @endif
         </p>
     </header>
 
     <x-markdown :text="$note->body" class="mt-10 max-w-[68ch] border-t border-line pt-8" />
+
+    <x-neighbours route="notes.show" :previous="$newer" :next="$older" previous-label="Newer" next-label="Older" />
 </x-layout>

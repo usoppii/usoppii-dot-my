@@ -50,4 +50,6 @@
     @if ($project->body)
         <x-markdown :text="$project->body" class="mt-10 max-w-[68ch] border-t border-line pt-8" />
     @endif
+
+    <x-neighbours route="projects.show" :previous="$previous" :next="$next" />
 </x-layout>

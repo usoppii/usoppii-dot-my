@@ -18,6 +18,7 @@ test('the owner can add a note, which starts as an undated draft', function () {
             'title' => 'Why Filament',
             'slug' => 'why-filament',
             'summary' => 'How I picked an admin panel.',
+            'category' => 'Laravel',
             'body' => '## The choice',
         ])
         ->call('create')
@@ -27,7 +28,8 @@ test('the owner can add a note, which starts as an undated draft', function () {
     $note = Note::query()->where('slug', 'why-filament')->sole();
 
     expect($note->is_published)->toBeFalse()
-        ->and($note->published_at)->toBeNull();
+        ->and($note->published_at)->toBeNull()
+        ->and($note->category)->toBe('Laravel');
 });
 
 test('the form rejects missing and duplicate values', function () {
@@ -38,6 +40,7 @@ test('the form rejects missing and duplicate values', function () {
             'title' => null,
             'slug' => 'taken',
             'summary' => str_repeat('a', 201),
+            'category' => str_repeat('a', 51),
             'body' => null,
         ])
         ->call('create')
@@ -45,6 +48,7 @@ test('the form rejects missing and duplicate values', function () {
             'title' => 'required',
             'slug' => 'unique',
             'summary' => 'max',
+            'category' => 'max',
             'body' => 'required',
         ]);
 

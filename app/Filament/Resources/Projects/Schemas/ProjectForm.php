@@ -41,7 +41,7 @@ class ProjectForm
                             ->maxLength(255)
                             ->alphaDash()
                             ->unique(ignoreRecord: true)
-                            ->helperText('Filled in from the title. Letters, numbers and dashes only. Changing it later breaks old links.'),
+                            ->helperText('Filled in from the title. Letters, numbers and dashes only. If you change it later, old links redirect to the new address.'),
                         TextInput::make('summary')
                             ->required()
                             ->maxLength(200)

@@ -61,3 +61,70 @@ test('the text has raw HTML and unsafe links made harmless', function () {
         ->assertSee('&lt;script&gt;', false)
         ->assertDontSee('href="javascript:', false);
 });
+
+test('notes show their reading time, at least one minute', function () {
+    Note::factory()->published()->create(['title' => 'Long Note', 'body' => str_repeat('word ', 450), 'published_at' => '2026-11-20']);
+    $short = Note::factory()->published()->create(['title' => 'Short Note', 'body' => 'Just a few words.', 'published_at' => '2026-03-01']);
+
+    $this->get(route('notes'))->assertSeeInOrder(['3 min read', 'Long Note', '1 min read', 'Short Note']);
+    $this->get(route('notes.show', $short))->assertSee('1 min read');
+});
+
+test('categories label notes and filter the list', function () {
+    $note = Note::factory()->published()->create(['title' => 'Testing Tips', 'category' => 'Career Notes']);
+    Note::factory()->published()->create(['title' => 'Queues', 'category' => 'Laravel']);
+    Note::factory()->published()->create(['title' => 'No Topic']);
+    Note::factory()->create(['category' => 'Drafts Only']);
+
+    $this->get(route('notes'))
+        ->assertSeeInOrder(['>All</a>', '>Career Notes</a>', '>Laravel</a>'], false)
+        ->assertDontSee('Drafts Only')
+        ->assertSee('No Topic');
+
+    $this->get(route('notes', ['category' => 'career-notes']))
+        ->assertSee('Testing Tips')
+        ->assertDontSee('Queues')
+        ->assertDontSee('No Topic');
+
+    $this->get(route('notes', ['category' => 'nothing']))->assertOk()->assertSee('No notes in this category.');
+
+    $this->get(route('notes.show', $note))->assertSee('href="'.route('notes', ['category' => 'career-notes']).'"', false);
+});
+
+test('the list has no category links when no note has a category', function () {
+    Note::factory()->published()->create();
+
+    $this->get(route('notes'))->assertDontSee('aria-label="Categories"', false);
+});
+
+test('a note links to the newer and older published notes', function () {
+    Note::factory()->published()->create(['title' => 'Oldest', 'published_at' => '2026-01-01']);
+    $middle = Note::factory()->published()->create(['title' => 'Middle', 'published_at' => '2026-02-01']);
+    Note::factory()->create(['title' => 'Draft Between', 'published_at' => '2026-02-15']);
+    $newest = Note::factory()->published()->create(['title' => 'Newest', 'published_at' => '2026-03-01']);
+
+    $this->get(route('notes.show', $middle))
+        ->assertSeeInOrder(['Newer', 'Newest', 'Older', 'Oldest'])
+        ->assertDontSee('Draft Between');
+
+    $this->get(route('notes.show', $newest))
+        ->assertSee('rel="next"', false)
+        ->assertDontSee('rel="prev"', false);
+});
+
+test('old addresses redirect to the note\'s current address', function () {
+    $note = Note::factory()->published()->create(['slug' => 'first-name']);
+    $note->update(['slug' => 'second-name']);
+    $note->update(['slug' => 'third-name']);
+
+    $this->get('/notes/first-name')->assertRedirect(route('notes.show', $note))->assertStatus(301);
+    $this->get('/notes/second-name')->assertRedirect(route('notes.show', $note))->assertStatus(301);
+    $this->get('/notes/third-name')->assertOk();
+});
+
+test('a new note that takes an old address wins over the redirect', function () {
+    Note::factory()->published()->create(['slug' => 'old-name'])->update(['slug' => 'new-name']);
+    Note::factory()->published()->create(['slug' => 'old-name', 'title' => 'The New Owner']);
+
+    $this->get('/notes/old-name')->assertOk()->assertSee('The New Owner');
+});

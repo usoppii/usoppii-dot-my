@@ -138,3 +138,29 @@ test('the list shows each project\'s first screenshot as a thumbnail', function 
 
     expect(substr_count($response->getContent(), '<img'))->toBe(1);
 });
+
+test('a project links to its neighbours in the owner\'s order', function () {
+    Project::factory()->published()->create(['title' => 'First Project', 'sort_order' => 1]);
+    $second = Project::factory()->published()->create(['title' => 'Second Project', 'sort_order' => 2]);
+    Project::factory()->create(['title' => 'Draft Project', 'sort_order' => 3]);
+    $last = Project::factory()->published()->create(['title' => 'Last Project', 'sort_order' => 4]);
+
+    $this->get(route('projects.show', $second))
+        ->assertSeeInOrder(['Previous', 'First Project', 'Next', 'Last Project'])
+        ->assertDontSee('Draft Project');
+
+    $this->get(route('projects.show', $last))
+        ->assertSee('rel="prev"', false)
+        ->assertDontSee('rel="next"', false);
+});
+
+test('old addresses redirect until the project is deleted', function () {
+    $project = Project::factory()->published()->create(['slug' => 'old-name']);
+    $project->update(['slug' => 'new-name']);
+
+    $this->get('/projects/old-name')->assertRedirect(route('projects.show', $project))->assertStatus(301);
+
+    $project->delete();
+
+    $this->get('/projects/old-name')->assertNotFound();
+});

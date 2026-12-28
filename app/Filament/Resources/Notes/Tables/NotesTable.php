@@ -18,6 +18,9 @@ class NotesTable
                 TextColumn::make('title')
                     ->description(fn (Note $record): string => '/notes/'.$record->slug)
                     ->searchable(),
+                TextColumn::make('category')
+                    ->placeholder('None')
+                    ->sortable(),
                 TextColumn::make('published_at')
                     ->label('Date')
                     ->date('j M Y')
