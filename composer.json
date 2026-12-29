@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "usoppii/usoppii-dot-my",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "My personal site and web CV, built with Laravel 13 and Filament 5. Projects, notes and an admin panel.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
