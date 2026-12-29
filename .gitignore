@@ -28,3 +28,10 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Kept on this PC only: the project guide and skills of unknown licence
+/Project-Helps.md
+/.claude/skills/deslop
+/.claude/skills/unslop-ui
+/.claude/skills/make-interfaces-feel-better
+/.claude/skills/modern-web-guidance
