@@ -3,6 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SitemapController;
 use App\Models\Note;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
@@ -24,3 +25,4 @@ Route::get('/notes/{note:slug}', [NoteController::class, 'show'])->name('notes.s
         Note::findByOldSlug($request->route('note')) ?? abort(404),
         301,
     ));
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

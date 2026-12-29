@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# usoppii.my
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+My personal site: a web CV, a list of projects and a set of notes. All of it is edited in an admin panel, so updating the CV needs no code change or deploy.
 
-## About Laravel
+Live at [usoppii.my](https://usoppii.my).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **CV page:** experience, skills, education, contact links and up to three selected projects. It prints cleanly or saves as a PDF from the browser.
+- **Projects:** a write-up in Markdown, links, tech used, and up to six screenshots. The screenshots open in a viewer and are resized on upload.
+- **Notes:** short articles with a date, reading time and an optional category. The notes list filters by category.
+- **Admin panel** (Filament): edit the CV, projects and notes, publish or hide them, and pick which projects show on the CV.
+- **Links stay working:** when a project or note gets a new web address, the old one permanently redirects to it.
+- **Search and sharing:** a sitemap, link previews (Open Graph), favicons, and styled 404, 500 and 503 pages.
+- Light and dark themes follow the visitor's device. Pages work without JavaScript.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+- PHP 8.5, Laravel 13
+- Filament 5 for the admin panel
+- MariaDB 10.5
+- Blade, Tailwind CSS 4, Vite
+- Pest for tests
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Run it locally
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+You need PHP 8.5, Composer, Node 22 and MariaDB (or MySQL).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Create an empty database, plus a second one named `portfolio_testing` for the tests.
+2. Copy `.env.example` to `.env` and fill in the `DB_` settings.
+3. Install, migrate and build:
 
-## Agentic Development
+   ```sh
+   composer run setup
+   php artisan storage:link
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+4. Create an admin account. There is no sign-up page.
 
-```bash
-composer require laravel/boost --dev
+   ```sh
+   php artisan make:filament-user
+   ```
 
-php artisan boost:install
+5. Start the site:
+
+   ```sh
+   php artisan serve
+   ```
+
+   The site is at http://localhost:8000, and the admin panel at http://localhost:8000/admin.
+
+## Tests
+
+```sh
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The feature tests cover the public pages, the admin forms and their validation, cleaning of unsafe Markdown and HTML, screenshot file clean-up, redirects from old addresses, the sitemap, and error pages that work without the database.
 
-## Contributing
+## How it was built
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The site was built in small slices. For each one, a written plan was agreed first, then the slice was built and tested, reviewed in the browser, and approved before it was committed. Each commit in the history is one approved slice.
 
-## Code of Conduct
+I built it with help from [Claude](https://claude.com) (Claude Code): it drafted plans and code, and I reviewed, tested and approved each slice.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Credits
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Built with [Laravel](https://laravel.com) and [Filament](https://filamentphp.com). Set in [Instrument Sans](https://fonts.bunny.net/family/instrument-sans) and [Cascadia Mono](https://github.com/microsoft/cascadia-code).
