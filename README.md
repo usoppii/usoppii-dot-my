@@ -49,6 +49,16 @@ You need PHP 8.5, Composer, Node 22 and MariaDB (or MySQL).
 
    The site is at http://localhost:8000, and the admin panel at http://localhost:8000/admin.
 
+## Deploying
+
+The live site runs on shared hosting with the web root pointing at `public/`. After uploading new code and running `composer install --no-dev --optimize-autoloader` there, one command migrates the database, links storage and builds the caches:
+
+```sh
+composer deploy
+```
+
+`public/.htaccess` sends `http://` and `www.` addresses to `https://` on the bare domain.
+
 ## Tests
 
 ```sh

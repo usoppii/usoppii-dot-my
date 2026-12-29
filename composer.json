@@ -43,6 +43,12 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+        "deploy": [
+            "@php artisan migrate --force",
+            "@php artisan storage:link",
+            "@php artisan filament:optimize",
+            "@php artisan optimize"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
