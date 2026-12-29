@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\Cv;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
@@ -80,6 +81,32 @@ class EditCv extends Page
                             ->rows(3)
                             ->helperText('One or two sentences on what you do and the role you want. Also shown in search results and link previews.')
                             ->columnSpanFull(),
+                        FileUpload::make('photo')
+                            ->label('Photo')
+                            ->image()
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->maxSize(4096)
+                            ->disk('public')
+                            ->directory('cv')
+                            ->imageAspectRatio('1:1')
+                            ->automaticallyCropImagesToAspectRatio()
+                            ->automaticallyResizeImagesMode('cover')
+                            ->automaticallyResizeImagesToWidth('600')
+                            ->automaticallyResizeImagesToHeight('600')
+                            ->helperText('Optional. A clear head-and-shoulders photo, PNG, JPEG or WebP, up to 4 MB. It is cropped to a square from the centre.'),
+                        FileUpload::make('photo_casual')
+                            ->label('Casual photo')
+                            ->image()
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->maxSize(4096)
+                            ->disk('public')
+                            ->directory('cv')
+                            ->imageAspectRatio('1:1')
+                            ->automaticallyCropImagesToAspectRatio()
+                            ->automaticallyResizeImagesMode('cover')
+                            ->automaticallyResizeImagesToWidth('600')
+                            ->automaticallyResizeImagesToHeight('600')
+                            ->helperText('Optional. Shown when visitors hover over or tap your photo. Needs the main photo too.'),
                     ]),
                 Section::make('Contact links')
                     ->description('Shown under your summary, and in every page footer when they have an address.')

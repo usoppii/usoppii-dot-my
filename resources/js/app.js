@@ -32,3 +32,10 @@ document.querySelectorAll('[data-print]').forEach((button) => {
     button.addEventListener('click', () => window.print());
 });
 
+
+// Tapping the CV photo switches to the casual photo and back. A mouse shows it on hover without this script.
+document.querySelectorAll('[data-photo-swap]').forEach((button) => {
+    button.addEventListener('click', () => {
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    });
+});

@@ -3,6 +3,8 @@
 use App\Filament\Pages\EditCv;
 use App\Models\Cv;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('signed-out visitors are sent to sign in', function () {
@@ -78,4 +80,67 @@ test('the form rejects missing details and unsafe link addresses', function () {
         ->assertNotNotified();
 
     expect(Cv::current()->fresh()->name)->toBe('TODO: your name');
+});
+
+test('an uploaded photo shows on the CV page, described by the owner\'s name', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(EditCv::class)
+        ->fillForm(['name' => 'Sam Rivera', 'photo' => [UploadedFile::fake()->image('me.jpg', 600, 600)]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $photo = Cv::current()->fresh()->photo;
+    Storage::disk('public')->assertExists($photo);
+    expect($photo)->toStartWith('cv/');
+
+    $this->withoutVite()->get(route('home'))
+        ->assertSee('src="'.Storage::disk('public')->url($photo).'" alt="Sam Rivera"', false)
+        ->assertDontSee('data-photo-swap', false);
+});
+
+test('a casual photo turns the photo into a button with hover and tap hints', function () {
+    Cv::current()->update(['photo' => 'cv/official.jpg', 'photo_casual' => 'cv/casual.jpg']);
+
+    $this->withoutVite()->get(route('home'))
+        ->assertSee('aria-label="Show casual photo"', false)
+        ->assertSee('aria-pressed="false"', false)
+        ->assertSee('cv/casual.jpg')
+        ->assertSeeInOrder(['Hover me', 'Tap me']);
+});
+
+test('without the main photo, the CV page shows no photo at all', function () {
+    Cv::current()->update(['photo' => null, 'photo_casual' => 'cv/casual.jpg']);
+
+    $this->withoutVite()->get(route('home'))
+        ->assertDontSee('cv/casual.jpg')
+        ->assertDontSee('Hover me');
+});
+
+test('replacing or removing a photo deletes the old file', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('cv/old.jpg', 'old');
+    Storage::disk('public')->put('cv/casual.jpg', 'casual');
+    Cv::current()->update(['photo' => 'cv/old.jpg', 'photo_casual' => 'cv/casual.jpg']);
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(EditCv::class)
+        ->fillForm(['photo' => [UploadedFile::fake()->image('new.jpg', 600, 600)], 'photo_casual' => null])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Storage::disk('public')->assertMissing('cv/old.jpg');
+    Storage::disk('public')->assertMissing('cv/casual.jpg');
+    Storage::disk('public')->assertExists(Cv::current()->fresh()->photo);
+});
+
+test('the photo upload refuses files that are not images', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(EditCv::class)
+        ->fillForm(['photo' => [UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf')]])
+        ->call('save')
+        ->assertHasFormErrors(['photo']);
 });
