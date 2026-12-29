@@ -70,6 +70,15 @@ test('a signed-in owner can open the dashboard on the live environment', functio
         ->assertOk();
 });
 
+test('the profile page opens inside the admin layout, with the menu', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(filament()->getProfileUrl())
+        ->assertOk()
+        ->assertSee('fi-sidebar', false)
+        ->assertSee('Profile');
+});
+
 test('signing out ends the session', function () {
     $this->actingAs(User::factory()->create())
         ->post('/admin/logout')

@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName(fn (): string => Cv::current()->site_name)
             ->login(Login::class)
-            ->profile()
+            ->profile(isSimple: false)
             ->colors([
                 'primary' => '#0b6655',
             ])

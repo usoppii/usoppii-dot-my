@@ -20,6 +20,8 @@ class SiteOverview extends StatsOverviewWidget
 {
     protected ?string $pollingInterval = null;
 
+    protected int|array|null $columns = 2;
+
     /**
      * @return array<Stat>
      */
