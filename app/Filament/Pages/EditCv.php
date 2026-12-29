@@ -10,6 +10,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -52,9 +53,12 @@ class EditCv extends Page
                             ->required()
                             ->maxLength(100)
                             ->helperText('Shown at the top left of every page and as the site\'s name in link previews, for example "usoppii.my". Your real name goes under About you.'),
+                        Toggle::make('is_published')
+                            ->label('Site published')
+                            ->helperText('Off: visitors see a Coming soon page. You still see the whole site while signed in.'),
                     ]),
                 Section::make('About you')
-                    ->description('The top of the CV page. Your name also appears in every page title and the footer.')
+                    ->description('The top of the CV page. The site name, not your name, appears in page titles and the footer.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')

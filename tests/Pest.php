@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Cv;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(fn () => Cv::current()->update(['is_published' => true]))
     ->in('Feature');
 
 /*

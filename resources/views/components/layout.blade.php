@@ -32,6 +32,12 @@
     <body class="flex min-h-dvh flex-col bg-paper font-sans text-ink antialiased">
         <a href="#content" class="sr-only focus:not-sr-only focus:p-4 print:hidden">Skip to content</a>
 
+        @if (! $cv->is_published)
+            <p class="bg-accent px-5 py-1.5 text-center font-mono text-sm text-paper print:hidden">
+                Draft: only you can see this site. Publish it at <a href="{{ route('filament.admin.pages.cv') }}" class="underline underline-offset-4">Admin › CV</a>.
+            </p>
+        @endif
+
         <header class="border-b border-line print:hidden">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-8 px-5 py-2 font-mono text-sm">
                 <a href="{{ route('home') }}" class="inline-flex min-h-10 items-center font-semibold hover:text-accent">{{ $cv->site_name }}</a>

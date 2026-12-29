@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['site_name', 'name', 'title', 'location', 'summary', 'links', 'experience', 'skills', 'education', 'footer_credit', 'footer_disclaimer'])]
+#[Fillable(['site_name', 'is_published', 'name', 'title', 'location', 'summary', 'links', 'experience', 'skills', 'education', 'footer_credit', 'footer_disclaimer'])]
 class Cv extends Model
 {
     /**
@@ -24,6 +24,7 @@ class Cv extends Model
     protected function casts(): array
     {
         return [
+            'is_published' => 'boolean',
             'links' => 'array',
             'experience' => 'array',
             'skills' => 'array',
