@@ -20,7 +20,7 @@ test('visitors see only the Coming soon page while the site is a draft', functio
         ->assertOk()
         ->assertHeader('X-Robots-Tag', 'noindex')
         ->assertSee('<title>samr.dev</title>', false)
-        ->assertSee('This site is coming soon.')
+        ->assertSeeInOrder(['$ php artisan launch', '&gt; Building the CV... done', '&gt; Adding projects... done', '&gt; This site is coming soon.'], false)
         ->assertDontSee('shop-rebuild')
         ->assertDontSee('why-filament');
 })->with([

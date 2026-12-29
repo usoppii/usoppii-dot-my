@@ -125,3 +125,47 @@
     }
 }
 
+
+/*
+ * The Coming soon page's terminal. A line widens one mono character at a time
+ * after its delay, and the cursor appears with the last line, then blinks.
+ */
+@layer components {
+    .typing-line {
+        width: calc(var(--characters) * 1ch);
+        overflow: hidden;
+        white-space: nowrap;
+        animation: typing calc(var(--characters) * 35ms) steps(var(--characters), end) var(--delay) both;
+    }
+
+    .typing-cursor {
+        animation:
+            cursor-appear 0s var(--delay) both,
+            cursor-blink 1s step-end var(--delay) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .typing-line,
+        .typing-cursor {
+            animation: none;
+        }
+    }
+}
+
+@keyframes typing {
+    from {
+        width: 0;
+    }
+}
+
+@keyframes cursor-appear {
+    from {
+        visibility: hidden;
+    }
+}
+
+@keyframes cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
