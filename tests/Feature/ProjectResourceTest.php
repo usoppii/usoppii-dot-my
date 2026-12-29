@@ -6,6 +6,7 @@ use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Models\Project;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -166,4 +167,34 @@ test('the owner can put a project on the CV from the form or the table', functio
 
     expect($fromForm->fresh()->is_featured)->toBeTrue()
         ->and($fromTable->fresh()->is_featured)->toBeTrue();
+});
+
+test('View on site opens the public page from the form and the table', function () {
+    $project = Project::factory()->create();
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->assertActionHasUrl('viewOnSite', route('projects.show', $project))
+        ->assertActionShouldOpenUrlInNewTab('viewOnSite');
+
+    Livewire::test(ListProjects::class)
+        ->assertActionHasUrl(TestAction::make('viewOnSite')->table($project), route('projects.show', $project));
+});
+
+test('the table filters by status and by On CV, and searches summaries', function () {
+    $published = Project::factory()->published()->create(['summary' => 'A rebuilt shop']);
+    $featured = Project::factory()->published()->create(['is_featured' => true]);
+    $draft = Project::factory()->create();
+
+    Livewire::test(ListProjects::class)
+        ->filterTable('is_published', false)
+        ->assertCanSeeTableRecords([$draft])
+        ->assertCanNotSeeTableRecords([$published, $featured])
+        ->removeTableFilters()
+        ->filterTable('is_featured', true)
+        ->assertCanSeeTableRecords([$featured])
+        ->assertCanNotSeeTableRecords([$published, $draft])
+        ->removeTableFilters()
+        ->searchTable('rebuilt shop')
+        ->assertCanSeeTableRecords([$published])
+        ->assertCanNotSeeTableRecords([$featured, $draft]);
 });

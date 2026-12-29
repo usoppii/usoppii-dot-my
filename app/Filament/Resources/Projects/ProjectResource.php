@@ -22,6 +22,28 @@ class ProjectResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    protected static ?int $navigationSort = 2;
+
+    /**
+     * The number of drafts, shown beside the menu item when there are any.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $drafts = static::getModel()::query()->where('is_published', false)->count();
+
+        return $drafts > 0 ? (string) $drafts : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'gray';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Drafts';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProjectForm::configure($schema);

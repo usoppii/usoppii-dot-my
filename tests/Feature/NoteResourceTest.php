@@ -5,6 +5,7 @@ use App\Filament\Resources\Notes\Pages\EditNote;
 use App\Filament\Resources\Notes\Pages\ListNotes;
 use App\Models\Note;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 
@@ -98,4 +99,34 @@ test('the published switch in the table also dates the note', function () {
     expect($note->fresh())
         ->is_published->toBeTrue()
         ->published_at->not->toBeNull();
+});
+
+test('View on site opens the public page from the form and the table', function () {
+    $note = Note::factory()->create();
+
+    Livewire::test(EditNote::class, ['record' => $note->id])
+        ->assertActionHasUrl('viewOnSite', route('notes.show', $note))
+        ->assertActionShouldOpenUrlInNewTab('viewOnSite');
+
+    Livewire::test(ListNotes::class)
+        ->assertActionHasUrl(TestAction::make('viewOnSite')->table($note), route('notes.show', $note));
+});
+
+test('the table filters by status and by category, and searches summaries', function () {
+    $laravel = Note::factory()->published()->create(['category' => 'Laravel', 'summary' => 'Queues in practice']);
+    $career = Note::factory()->published()->create(['category' => 'Career']);
+    $draft = Note::factory()->create();
+
+    Livewire::test(ListNotes::class)
+        ->filterTable('is_published', false)
+        ->assertCanSeeTableRecords([$draft])
+        ->assertCanNotSeeTableRecords([$laravel, $career])
+        ->removeTableFilters()
+        ->filterTable('category', 'Career')
+        ->assertCanSeeTableRecords([$career])
+        ->assertCanNotSeeTableRecords([$laravel, $draft])
+        ->removeTableFilters()
+        ->searchTable('queues in practice')
+        ->assertCanSeeTableRecords([$laravel])
+        ->assertCanNotSeeTableRecords([$career, $draft]);
 });

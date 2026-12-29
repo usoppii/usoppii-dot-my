@@ -26,19 +26,19 @@ class NoteController extends Controller
     }
 
     /**
-     * Show one published note, with links to the newer and older notes. Drafts are not found.
+     * Show one published note, with links to the newer and older notes. Drafts are found only by the signed-in owner, without neighbours.
      */
-    public function show(Note $note): View
+    public function show(Request $request, Note $note): View
     {
-        abort_unless($note->is_published, 404);
+        abort_unless($note->is_published || $request->user() !== null, 404);
 
         $notes = Note::query()->published()->get(['id', 'slug', 'title']);
         $position = $notes->search(fn (Note $listed): bool => $listed->is($note));
 
         return view('notes.show', [
             'note' => $note,
-            'newer' => $notes->get($position - 1),
-            'older' => $notes->get($position + 1),
+            'newer' => $position === false ? null : $notes->get($position - 1),
+            'older' => $position === false ? null : $notes->get($position + 1),
         ]);
     }
 }

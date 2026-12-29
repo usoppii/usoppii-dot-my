@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -18,19 +19,19 @@ class ProjectController extends Controller
     }
 
     /**
-     * Show one published project, with links to its neighbours in the list. Drafts are not found.
+     * Show one published project, with links to its neighbours in the list. Drafts are found only by the signed-in owner, without neighbours.
      */
-    public function show(Project $project): View
+    public function show(Request $request, Project $project): View
     {
-        abort_unless($project->is_published, 404);
+        abort_unless($project->is_published || $request->user() !== null, 404);
 
         $projects = Project::query()->published()->get(['id', 'slug', 'title']);
         $position = $projects->search(fn (Project $listed): bool => $listed->is($project));
 
         return view('projects.show', [
             'project' => $project,
-            'previous' => $projects->get($position - 1),
-            'next' => $projects->get($position + 1),
+            'previous' => $position === false ? null : $projects->get($position - 1),
+            'next' => $position === false ? null : $projects->get($position + 1),
         ]);
     }
 }

@@ -4,6 +4,10 @@
     :image="$project->screenshots ? Storage::disk('public')->url($project->screenshots[0]['path']) : null"
     type="article"
 >
+    @unless ($project->is_published)
+        <p class="mb-6 border-l-2 border-accent py-1 pl-3 font-mono text-sm text-muted print:hidden">Draft: visitors can't see this project.</p>
+    @endunless
+
     <p class="font-mono text-sm">
         <a href="{{ route('projects') }}" class="inline-flex min-h-10 items-center text-muted underline-offset-4 hover:text-accent hover:underline">All projects</a>
     </p>

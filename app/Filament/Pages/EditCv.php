@@ -27,6 +27,8 @@ class EditCv extends Page
 
     protected static ?string $navigationLabel = 'CV';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $title = 'CV';
 
     protected static ?string $slug = 'cv';

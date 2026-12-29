@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Project;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -163,4 +164,16 @@ test('old addresses redirect until the project is deleted', function () {
     $project->delete();
 
     $this->get('/projects/old-name')->assertNotFound();
+});
+
+test('the signed-in owner sees a draft project marked as a draft, without neighbours', function () {
+    Project::factory()->published()->create(['title' => 'Published Project']);
+    $draft = Project::factory()->create(['title' => 'Draft Project']);
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('projects.show', $draft))
+        ->assertOk()
+        ->assertSee('Draft Project')
+        ->assertSee("Draft: visitors can't see this project.", false)
+        ->assertDontSee('Published Project');
 });

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Note;
+use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -127,4 +128,17 @@ test('a new note that takes an old address wins over the redirect', function () 
     Note::factory()->published()->create(['slug' => 'old-name', 'title' => 'The New Owner']);
 
     $this->get('/notes/old-name')->assertOk()->assertSee('The New Owner');
+});
+
+test('the signed-in owner sees an undated draft note marked as a draft, without neighbours', function () {
+    Note::factory()->published()->create(['title' => 'Published Note']);
+    $draft = Note::factory()->create(['title' => 'Draft Note']);
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('notes.show', $draft))
+        ->assertOk()
+        ->assertSee('Draft Note')
+        ->assertSee("Draft: visitors can't see this note.", false)
+        ->assertSee('Not dated yet')
+        ->assertDontSee('Published Note');
 });
