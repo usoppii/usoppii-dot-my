@@ -120,8 +120,10 @@ test('the dashboard shows the site\'s state and links to where it changes', func
         ->assertSeeInOrder(['Site', 'Published', 'Visitors see the site'])
         ->assertSeeInOrder(['CV gaps', 'None', 'Nothing left to fill in']);
 
+    config(['app.url' => 'https://samr.dev']);
+
     Livewire::test(Dashboard::class)
-        ->assertActionHasUrl('viewSite', route('home'))
+        ->assertActionHasUrl('viewSite', 'https://samr.dev')
         ->assertActionShouldOpenUrlInNewTab('viewSite')
         ->assertActionHasUrl('newProject', ProjectResource::getUrl('create'))
         ->assertActionHasUrl('newNote', NoteResource::getUrl('create'));

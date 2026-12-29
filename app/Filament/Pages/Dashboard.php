@@ -22,7 +22,7 @@ class Dashboard extends BaseDashboard
                 ->label('View site')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
-                ->url(route('home'))
+                ->url(config('app.url'))
                 ->openUrlInNewTab(),
             Action::make('newProject')
                 ->label('New project')
