@@ -4,6 +4,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\SendAdminHostToSite;
 use App\Http\Middleware\ShowComingSoonWhileDraft;
 use App\Models\Note;
 use App\Models\Project;
@@ -11,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(ShowComingSoonWhileDraft::class)->group(function (): void {
+Route::middleware([SendAdminHostToSite::class, ShowComingSoonWhileDraft::class])->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
     Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show')

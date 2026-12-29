@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SendAdminHostToSite;
 use App\Http\Middleware\ShowComingSoonWhileDraft;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Check the draft switch before looking up a project or note, so drafts reveal nothing.
+        // Leave the admin domain first, then check the draft switch before looking up a project or note, so drafts reveal nothing.
+        $middleware->prependToPriorityList(SubstituteBindings::class, SendAdminHostToSite::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, ShowComingSoonWhileDraft::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

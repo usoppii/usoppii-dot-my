@@ -1,3 +1,10 @@
+<IfModule mod_headers.c>
+    # Let the admin on an admin. subdomain read uploaded files...
+    SetEnvIf Origin "^(https://admin\.[^/]+)$" ADMIN_ORIGIN=$1
+    Header set Access-Control-Allow-Origin "%{ADMIN_ORIGIN}e" env=ADMIN_ORIGIN
+    Header merge Vary Origin
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

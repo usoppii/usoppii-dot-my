@@ -25,6 +25,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
+            ->domain(config('app.admin_domain'))
             ->path('admin')
             ->brandName(fn (): string => Cv::current()->site_name)
             ->login(Login::class)
