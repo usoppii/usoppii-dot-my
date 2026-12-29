@@ -109,7 +109,7 @@ test('a project without screenshots shows no images or viewer', function () {
         ->assertDontSee('screenshot-viewer');
 });
 
-test('a project\'s link preview uses its first screenshot, or the site card without one', function () {
+test('a project\'s link preview uses its first screenshot, or the drawn card without one', function () {
     $disk = Storage::fake('public');
     $withScreenshots = Project::factory()->published()->create(['screenshots' => [
         ['path' => 'projects/home.png', 'alt' => 'Home page'],
@@ -122,7 +122,7 @@ test('a project\'s link preview uses its first screenshot, or the site card with
         ->assertSee('<meta property="og:type" content="article">', false);
 
     $this->get(route('projects.show', $withoutScreenshots))
-        ->assertSee('<meta property="og:image" content="'.asset('images/preview-card.png').'">', false);
+        ->assertSee('<meta property="og:image" content="'.url('/share-card.png'), false);
 });
 
 test('the list shows each project\'s first screenshot as a thumbnail', function () {

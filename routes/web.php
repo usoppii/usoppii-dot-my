@@ -3,6 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ShareCardController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\SendAdminHostToSite;
 use App\Http\Middleware\ShowComingSoonWhileDraft;
@@ -29,4 +30,5 @@ Route::middleware([SendAdminHostToSite::class, ShowComingSoonWhileDraft::class])
             301,
         ));
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+    Route::get('/share-card.png', ShareCardController::class)->middleware('signed:relative')->name('share-card');
 });

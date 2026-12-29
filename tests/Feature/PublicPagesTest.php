@@ -33,7 +33,7 @@ test('a CV link without a URL shows as plain text', function () {
     expect($response->getContent())->not->toMatch('/<a[^>]*>\s*unlinked-profile/');
 });
 
-test('pages carry link preview tags, with the site card as the image', function () {
+test('pages carry link preview tags, with the drawn card as the image', function () {
     Cv::current()->update(['title' => 'Web Developer', 'summary' => 'I build Laravel sites.']);
 
     $this->get(route('home'))->assertSeeInOrder([
@@ -42,7 +42,7 @@ test('pages carry link preview tags, with the site card as the image', function 
         '<meta property="og:title" content="Web Developer">',
         '<meta property="og:description" content="I build Laravel sites.">',
         '<meta property="og:url" content="'.route('home').'">',
-        '<meta property="og:image" content="'.asset('images/preview-card.png').'">',
+        '<meta property="og:image" content="'.url('/share-card.png'),
     ], false);
 });
 

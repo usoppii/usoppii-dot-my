@@ -1,6 +1,7 @@
 @props(['title', 'description', 'image' => null, 'type' => 'website'])
 
 @php($cv = App\Models\Cv::current())
+@php($photo = $cv->photo ? Storage::disk('public')->url($cv->photo) : null)
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -23,8 +24,23 @@
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ $image ?? asset('images/preview-card.png') }}">
-        <meta name="twitter:card" content="summary_large_image">
+        @if ($image)
+            <meta property="og:image" content="{{ $image }}">
+            <meta property="og:image:alt" content="{{ $title }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @elseif ($photo)
+            <meta property="og:image" content="{{ $photo }}">
+            <meta property="og:image:width" content="600">
+            <meta property="og:image:height" content="600">
+            <meta property="og:image:alt" content="{{ $cv->name }}">
+            <meta name="twitter:card" content="summary">
+        @else
+            <meta property="og:image" content="{{ url(URL::signedRoute('share-card', ['title' => $title], absolute: false)) }}">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta property="og:image:alt" content="{{ $title }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
 
         @fonts
         @vite('resources/css/app.css')
